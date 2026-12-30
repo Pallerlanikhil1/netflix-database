@@ -4,7 +4,32 @@ Explore a streaming catalog in MySQL through IMDb and TMDB scores, release years
 
 ![Tableau dashboard preview](Netflix%20Dashboard%20%28Tableau%29.png)
 
-## Run the demo
+## Try all 22 reports with Python
+
+From the repository root, use Python 3.10 or later. The demo uses the standard
+library and builds a temporary SQLite database in memory on every run.
+
+```sh
+python catalog_demo.py --list
+python catalog_demo.py --report 14
+python catalog_demo.py
+python -m unittest -v
+```
+
+Report 14 should return Northbound (3 seasons) followed by City Almanac (2).
+Try changing the season counts in a local copy of `demo_data.sql` and run it
+again. The reports use title IDs so two shows with the same name stay separate.
+Actor rankings count each title once per performer name, even when the performer
+plays several characters. People who share a name cannot be distinguished.
+
+Both demos read the same fictional records and analysis queries. SQLite uses
+a simplified schema and Python functions for FLOOR and CONCAT. MySQL can
+produce different rounding and text comparisons. Use MySQL to check schema
+constraints and results for your own dataset.
+
+[How to contribute a query or report a bug](CONTRIBUTING.md)
+
+## Run the MySQL demo
 
 With MySQL installed and an account that can create a database, run the following from the repository root. Replace `YOUR_MYSQL_USER` with your local MySQL username.
 
