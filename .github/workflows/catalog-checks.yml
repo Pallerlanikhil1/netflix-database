@@ -1,0 +1,40 @@
+name: Catalog checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: local_demo_only
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -plocal_demo_only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run SQLite regression suite
+        run: python3 -m unittest -v
+      - name: Run MySQL reports against fictional data
+        env:
+          MYSQL_PWD: local_demo_only
+        run: |
+          mysql --host=127.0.0.1 --user=root < schema.sql
+          mysql --host=127.0.0.1 --user=root < demo_data.sql
+          mysql --host=127.0.0.1 --user=root --batch < Netflix_SQL_Analysis.sql > results.tsv
+          grep -Fx $'Harbor Lights\tMOVIE\t8.40' results.tsv
+          grep -Fx $'Northbound\tSHOW\t8.70' results.tsv
